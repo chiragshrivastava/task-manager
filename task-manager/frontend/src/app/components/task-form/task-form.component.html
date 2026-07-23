@@ -1,0 +1,67 @@
+@if (open) {
+  <div class="modal-backdrop" (click)="onClose()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ task ? 'Edit Task' : 'New Task' }}</h2>
+        <button class="icon-btn" (click)="onClose()" aria-label="Close">✕</button>
+      </div>
+
+      <form (ngSubmit)="submit()">
+        <label class="field">
+          <span>Title <span class="req">*</span></span>
+          <input
+            type="text"
+            name="title"
+            [(ngModel)]="model.title"
+            placeholder="e.g. Finish project report"
+            [class.invalid]="errors['title']"
+          />
+          @if (errors['title']) {
+            <span class="error-text">{{ errors['title'] }}</span>
+          }
+        </label>
+
+        <label class="field">
+          <span>Description</span>
+          <textarea
+            name="description"
+            [(ngModel)]="model.description"
+            rows="3"
+            placeholder="Optional details..."
+          ></textarea>
+        </label>
+
+        <div class="field-row">
+          <label class="field">
+            <span>Status <span class="req">*</span></span>
+            <select name="status" [(ngModel)]="model.status" [class.invalid]="errors['status']">
+              @for (s of statuses; track s) {
+                <option [value]="s">{{ s }}</option>
+              }
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Due Date <span class="req">*</span></span>
+            <input
+              type="date"
+              name="due_date"
+              [(ngModel)]="model.due_date"
+              [class.invalid]="errors['due_date']"
+            />
+            @if (errors['due_date']) {
+              <span class="error-text">{{ errors['due_date'] }}</span>
+            }
+          </label>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-ghost" (click)="onClose()">Cancel</button>
+          <button type="submit" class="btn-primary">
+            {{ task ? 'Save Changes' : 'Create Task' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

@@ -1,0 +1,91 @@
+{
+  "info": {
+    "name": "TaskFlow API",
+    "description": "CRUD API for the Task module (Django + DRF + JWT)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000/api" },
+    { "key": "access_token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth - Login (get JWT)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin12345\"\n}"
+        },
+        "url": "{{base_url}}/auth/login/"
+      }
+    },
+    {
+      "name": "Auth - Refresh Token",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"refresh\": \"<your_refresh_token>\"\n}"
+        },
+        "url": "{{base_url}}/auth/refresh/"
+      }
+    },
+    {
+      "name": "Tasks - List (with search/filter)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+        "url": "{{base_url}}/tasks/?search=&status=&page=1"
+      }
+    },
+    {
+      "name": "Tasks - Create",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{access_token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Finish project report\",\n  \"description\": \"Draft and submit the quarterly report\",\n  \"status\": \"Pending\",\n  \"due_date\": \"2026-08-15\"\n}"
+        },
+        "url": "{{base_url}}/tasks/"
+      }
+    },
+    {
+      "name": "Tasks - Retrieve",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+        "url": "{{base_url}}/tasks/<task_id>/"
+      }
+    },
+    {
+      "name": "Tasks - Update",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{access_token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Finish project report\",\n  \"description\": \"Updated details\",\n  \"status\": \"In Progress\",\n  \"due_date\": \"2026-08-20\"\n}"
+        },
+        "url": "{{base_url}}/tasks/<task_id>/"
+      }
+    },
+    {
+      "name": "Tasks - Delete",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+        "url": "{{base_url}}/tasks/<task_id>/"
+      }
+    }
+  ]
+}

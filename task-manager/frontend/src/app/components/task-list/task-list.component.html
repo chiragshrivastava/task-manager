@@ -1,0 +1,107 @@
+<div class="page">
+  <header class="topbar">
+    <div class="brand-mini">
+      <div class="brand-icon">✓</div>
+      <h1>TaskFlow</h1>
+    </div>
+    <button class="btn-ghost" (click)="logout()">Log Out</button>
+  </header>
+
+  <main class="content">
+    <div class="toolbar">
+      <div class="search-box">
+        <span class="search-icon">⌕</span>
+        <input
+          type="text"
+          placeholder="Search tasks by title..."
+          [ngModel]="searchTerm"
+          (ngModelChange)="onSearchChange($event)"
+        />
+      </div>
+
+      <select
+        class="status-select"
+        [(ngModel)]="statusFilter"
+        (ngModelChange)="onStatusFilterChange()"
+      >
+        <option value="">All Statuses</option>
+        @for (s of statuses; track s) {
+          <option [value]="s">{{ s }}</option>
+        }
+      </select>
+
+      <button class="btn-primary" (click)="openCreate()">+ New Task</button>
+    </div>
+
+    @if (errorMsg) {
+      <div class="error-banner">{{ errorMsg }}</div>
+    }
+
+    @if (loading) {
+      <div class="empty-state">Loading tasks...</div>
+    } @else if (tasks.length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon">📋</div>
+        <p>No tasks found. Try adjusting your search or filters, or create a new task.</p>
+      </div>
+    } @else {
+      <div class="task-grid">
+        @for (task of tasks; track task.id) {
+          <div class="task-card">
+            <div class="task-card-header">
+              <h3>{{ task.title }}</h3>
+              <span class="badge" [ngClass]="statusClass(task.status)">{{ task.status }}</span>
+            </div>
+            @if (task.description) {
+              <p class="task-desc">{{ task.description }}</p>
+            }
+            <div class="task-meta">
+              <span class="due-date">📅 {{ task.due_date }}</span>
+            </div>
+            <div class="task-actions">
+              <button class="btn-icon" (click)="openEdit(task)">Edit</button>
+              <button class="btn-icon danger" (click)="confirmDelete(task)">Delete</button>
+            </div>
+          </div>
+        }
+      </div>
+
+      @if (totalPages > 1) {
+        <div class="pagination">
+          <button class="page-btn" [disabled]="page === 1" (click)="goToPage(page - 1)">
+            ‹ Prev
+          </button>
+          <span class="page-info">Page {{ page }} of {{ totalPages }}</span>
+          <button
+            class="page-btn"
+            [disabled]="page === totalPages"
+            (click)="goToPage(page + 1)"
+          >
+            Next ›
+          </button>
+        </div>
+      }
+    }
+  </main>
+</div>
+
+<app-task-form
+  [open]="formOpen"
+  [task]="editingTask"
+  [serverErrors]="serverErrors"
+  (save)="handleSave($event)"
+  (close)="closeForm()"
+></app-task-form>
+
+@if (taskPendingDelete) {
+  <div class="modal-backdrop" (click)="cancelDelete()">
+    <div class="confirm-card" (click)="$event.stopPropagation()">
+      <h3>Delete task?</h3>
+      <p>This will permanently delete "<b>{{ taskPendingDelete.title }}</b>". This can't be undone.</p>
+      <div class="modal-actions">
+        <button class="btn-ghost" (click)="cancelDelete()">Cancel</button>
+        <button class="btn-danger" (click)="performDelete()">Delete</button>
+      </div>
+    </div>
+  </div>
+}

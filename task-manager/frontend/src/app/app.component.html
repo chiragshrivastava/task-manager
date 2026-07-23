@@ -1,0 +1,5 @@
+@if (auth.isLoggedIn()) {
+  <app-task-list></app-task-list>
+} @else {
+  <app-login (loggedIn)="auth.isLoggedIn.set(true)"></app-login>
+}
