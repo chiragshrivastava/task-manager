@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Project Tracker Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<style>
+  :root {
+    --bg: #f3f7fb;
+    --panel: #ffffff;
+    --panel-soft: #f8fafc;
+    --border: #dfe7f1;
+    --primary: #1d4ed8;
+    --primary-dark: #173ea8;
+    --primary-soft: #dfe9ff;
+    --text: #1f2937;
+    --muted: #64748b;
+    --success: #16a34a;
+    --warning: #f59e0b;
+    --danger: #dc2626;
+    --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(180deg, #eef4ff 0%, var(--bg) 120px, #f7f9fc 100%);
+    color: var(--text);
+  }
+
+  .page {
+    max-width: 1200px;
+    margin: 28px auto;
+    padding: 0 20px 40px;
+  }
+
+  h1 {
+    margin: 0 0 18px;
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    color: #0f172a;
+  }
+
+  h3 {
+    margin: 0 0 12px;
+    font-size: 1.08rem;
+    color: #0f172a;
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+
+  .login-shell {
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  #login-card {
+    padding: 26px 28px;
+    border-radius: 18px;
+    background: rgba(255,255,255,0.95);
+  }
+
+  .row {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    flex: 1;
+    min-width: 150px;
+    background: linear-gradient(180deg, #f9fbff 0%, #eef4ff 100%);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 12px;
+    text-align: center;
+  }
+
+  .stat .num {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--primary-dark);
+    line-height: 1.2;
+  }
+
+  .stat-label {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  input, select, button, textarea {
+    font: inherit;
+    border-radius: 10px;
+    border: 1px solid #cbd5e1;
+    outline: none;
+    transition: all 0.2s ease;
+  }
+
+  input, select, textarea {
+    background: #fff;
+    color: var(--text);
+    padding: 11px 12px;
+    min-height: 42px;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.1);
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 70px;
+    resize: vertical;
+  }
+
+  button {
+    cursor: pointer;
+    background: var(--primary);
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+  }
+
+  button:hover {
+    background: var(--primary-dark);
+  }
+
+  #login-form {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  #login-form input {
+    width: 220px;
+  }
+
+  #login-form button {
+    min-width: 110px;
+  }
+
+  #error, .error { color: var(--danger); font-size: 0.92rem; margin-top: 8px; }
+  .success { color: var(--success); font-size: 0.92rem; margin-top: 8px; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  th, td {
+    text-align: left;
+    padding: 12px 10px;
+    border-bottom: 1px solid #edf2f7;
+    font-size: 0.92rem;
+    vertical-align: middle;
+  }
+
+  th {
+    background: #f8fafc;
+    color: #475569;
+    font-weight: 700;
+  }
+
+  tbody tr:hover {
+    background: #f9fbff;
+  }
+
+  nav {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  nav button {
+    background: #e2e8f0;
+    color: #0f172a;
+    border: 1px solid #dbe3ee;
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-weight: 600;
+  }
+
+  nav button.active {
+    background: linear-gradient(135deg, var(--primary) 0%, #2563eb 100%);
+    color: white;
+    border-color: transparent;
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.22);
+  }
+
+  nav #logout {
+    margin-left: auto;
+    background: #0f172a;
+    color: white;
+  }
+
+  nav #logout:hover {
+    background: #111827;
+  }
+
+  .tab { display: none; }
+  .tab.active { display: block; }
+
+  .badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: white;
+    text-transform: none;
+  }
+
+  .badge.High { background: linear-gradient(135deg, #ef4444, #dc2626); }
+  .badge.Medium { background: linear-gradient(135deg, #f59e0b, #d97706); }
+  .badge.Low { background: linear-gradient(135deg, #10b981, #059669); }
+
+  .pill {
+    display: inline-block;
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+    border: 1px solid #cfe1ff;
+    border-radius: 999px;
+    padding: 6px 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+
+  .subtoolbar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .subtoolbar input,
+  .subtoolbar select {
+    flex: 1;
+    min-width: 140px;
+  }
+
+  .report-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    margin-top: 10px;
+  }
+
+  .report-links a {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .report-links a:hover {
+    text-decoration: underline;
+  }
+
+  .toolbar-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-top: 10px;
+  }
+
+  .page-info {
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  #create-project-card,
+  #create-task-card {
+    background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+  }
+
+  .stacked-form {
+    display: grid;
+    gap: 12px;
+  }
+
+  @media (max-width: 700px) {
+    .page { padding: 16px; }
+    #login-form { flex-direction: column; }
+    #login-form input { width: 100%; }
+    nav { flex-direction: column; }
+    nav #logout { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+    <h1>Project Tracker — Dashboard</h1>
+
+    <div class="card login-shell" id="login-card">
+      <form id="login-form">
+        <input type="text" id="username" placeholder="username" required>
+        <input type="password" id="password" placeholder="password" required>
+        <button type="submit">Log in</button>
+      </form>
+      <div id="error"></div>
+    </div>
+
+    <div id="app" style="display:none;">
+      <div class="pill" id="whoami"></div>
+      <nav>
+        <button data-tab="dashboard" class="active">Dashboard</button>
+        <button data-tab="projects">Projects</button>
+        <button data-tab="tasks">Tasks</button>
+        <button id="logout">Log out</button>
+      </nav>
+
+      
+      <div class="tab active" id="tab-dashboard">
+        <div class="card row">
+          <div class="stat"><div class="num" id="total">-</div><div class="stat-label">Total Tasks</div></div>
+          <div class="stat"><div class="num" id="completed">-</div><div class="stat-label">Completed</div></div>
+          <div class="stat"><div class="num" id="pending">-</div><div class="stat-label">Pending</div></div>
+          <div class="stat"><div class="num" id="overdue">-</div><div class="stat-label">Overdue</div></div>
+        </div>
+
+        <div class="card">
+          <canvas id="workloadChart" height="120"></canvas>
+        </div>
+
+        <div class="card">
+          <h3>Export Reports</h3>
+          <div class="report-links">
+            <a href="#" id="export-project-csv">Tasks per Project (CSV)</a>
+            <a href="#" id="export-project-pdf">Tasks per Project (PDF)</a>
+            <a href="#" id="export-employee-csv">Tasks per Employee (CSV)</a>
+            <a href="#" id="export-employee-pdf">Tasks per Employee (PDF)</a>
+          </div>
+        </div>
+      </div>
+
+      
+      <div class="tab" id="tab-projects">
+        <div class="card" id="create-project-card">
+          <h3>Create Project</h3>
+          <div class="stacked-form">
+            <input type="text" id="proj-name" placeholder="Project name">
+            <textarea id="proj-desc" placeholder="Description"></textarea>
+            <button id="create-project-btn">Create Project</button>
+          </div>
+          <div id="project-msg"></div>
+        </div>
+
+        <div class="card">
+          <h3>Projects</h3>
+          <table id="projects-table">
+            <thead><tr><th>ID</th><th>Name</th><th>Description</th><th>Manager ID</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      
+      <div class="tab" id="tab-tasks">
+        <div class="card" id="create-task-card">
+          <h3>Create Task</h3>
+          <div class="stacked-form">
+            <input type="text" id="task-title" placeholder="Title">
+            <textarea id="task-desc" placeholder="Description (leave detail in here for auto priority-tagging)"></textarea>
+            <select id="task-project"></select>
+            <input type="number" id="task-assignee" placeholder="Assignee user ID (optional)">
+            <input type="date" id="task-due">
+            <select id="task-priority">
+              <option value="">Auto-tag priority</option>
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
+            </select>
+            <button id="create-task-btn">Create Task</button>
+          </div>
+          <div id="task-msg"></div>
+        </div>
+
+        <div class="card">
+          <h3>Tasks</h3>
+          <div class="subtoolbar">
+            <input type="text" id="search-input" placeholder="Search title/description">
+            <select id="filter-status">
+              <option value="">All statuses</option>
+              <option value="To Do">To Do</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Done">Done</option>
+            </select>
+            <button id="search-btn">Search</button>
+          </div>
+          <table id="tasks-table">
+            <thead><tr><th>ID</th><th>Title</th><th>Project</th><th>Assignee</th><th>Priority</th><th>Status</th><th>Due</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <div class="toolbar-actions">
+            <button id="prev-page">&laquo; Prev</button>
+            <span id="page-info" class="page-info"></span>
+            <button id="next-page">Next &raquo;</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const API = ""; 
+let token = localStorage.getItem("token");
+let me = null;         
+let projectsCache = []; 
+let currentPage = 1;
+const PAGE_SIZE = 10;
+let lastTotal = 0;
+
+function setError(msg) { document.getElementById("error").textContent = msg || ""; }
+function authHeaders(extra) { return Object.assign({ Authorization: `Bearer ${token}` }, extra || {}); }
+
+async function apiFetch(path, options = {}) {
+  const res = await fetch(`${API}${path}`, {
+    ...options,
+    headers: authHeaders(options.headers),
+  });
+  if (res.status === 401) {
+    localStorage.removeItem("token");
+    token = null;
+    showLogin();
+    throw new Error("Session expired, please log in again");
+  }
+  return res;
+}
+
+// AUTH 
+
+async function login(username, password) {
+  const body = new URLSearchParams({ username, password });
+  const res = await fetch(`${API}/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body,
+  });
+  if (!res.ok) throw new Error("Invalid credentials");
+  const data = await res.json();
+  token = data.access_token;
+  localStorage.setItem("token", token);
+}
+
+async function loadMe() {
+  const res = await apiFetch("/auth/me");
+  me = await res.json();
+  document.getElementById("whoami").textContent = `Logged in as ${me.username} (${me.role})`;
+  
+  const canManage = me.role === "admin" || me.role === "manager";
+  document.getElementById("create-project-card").style.display = canManage ? "block" : "none";
+  document.getElementById("create-task-card").style.display = canManage ? "block" : "none";
+}
+
+//  DASHBOARD 
+
+async function loadDashboard() {
+  const res = await apiFetch("/dashboard/summary");
+  const data = await res.json();
+  document.getElementById("total").textContent = data.total_tasks;
+  document.getElementById("completed").textContent = data.completed;
+  document.getElementById("pending").textContent = data.pending;
+  document.getElementById("overdue").textContent = data.overdue;
+
+  const ctx = document.getElementById("workloadChart");
+  if (window._chart) window._chart.destroy();
+  window._chart = new Chart(ctx, {
+    type: "bar",
+    data: {
+      labels: data.workload.map(w => w.username),
+      datasets: [
+        { label: "To Do", data: data.workload.map(w => w.todo), backgroundColor: "#e67e22" },
+        { label: "In Progress", data: data.workload.map(w => w.in_progress), backgroundColor: "#3498db" },
+        { label: "Done", data: data.workload.map(w => w.done), backgroundColor: "#27ae60" },
+      ],
+    },
+    options: {
+      responsive: true,
+      scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } },
+      plugins: { title: { display: true, text: "Workload Distribution per Employee" } },
+    },
+  });
+}
+
+function wireReportLinks() {
+  const links = {
+    "export-project-csv": "/reports/tasks-per-project?format=csv",
+    "export-project-pdf": "/reports/tasks-per-project?format=pdf",
+    "export-employee-csv": "/reports/tasks-per-employee?format=csv",
+    "export-employee-pdf": "/reports/tasks-per-employee?format=pdf",
+  };
+  for (const [id, path] of Object.entries(links)) {
+    document.getElementById(id).addEventListener("click", async (e) => {
+      e.preventDefault();
+      const res = await apiFetch(path);
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = path.includes("csv") ? "report.csv" : "report.pdf";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  }
+}
+
+//  PROJECTS 
+
+async function loadProjects() {
+  const res = await apiFetch("/projects");
+  projectsCache = await res.json();
+
+  const tbody = document.querySelector("#projects-table tbody");
+  tbody.innerHTML = "";
+  const canManage = me.role === "admin" || me.role === "manager";
+  for (const p of projectsCache) {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${p.id}</td><td>${p.name}</td><td>${p.description || ""}</td><td>${p.manager_id ?? ""}</td>
+      <td>${me.role === "admin" ? `<button data-id="${p.id}" class="delete-project">Delete</button>` : ""}</td>
+    `;
+    tbody.appendChild(tr);
+  }
+  document.querySelectorAll(".delete-project").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      if (!confirm("Delete this project and all its tasks?")) return;
+      await apiFetch(`/projects/${btn.dataset.id}`, { method: "DELETE" });
+      await loadProjects();
+      await populateTaskProjectSelect();
+    });
+  });
+
+  
+  await populateTaskProjectSelect();
+}
+
+async function populateTaskProjectSelect() {
+  const select = document.getElementById("task-project");
+  select.innerHTML = projectsCache.map(p => `<option value="${p.id}">${p.name}</option>`).join("");
+}
+
+document.getElementById("create-project-btn").addEventListener("click", async () => {
+  const name = document.getElementById("proj-name").value.trim();
+  const description = document.getElementById("proj-desc").value.trim();
+  const msg = document.getElementById("project-msg");
+  msg.textContent = "";
+  if (!name) { msg.textContent = "Project name is required"; msg.className = "error"; return; }
+
+  const res = await apiFetch("/projects", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, description }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    msg.textContent = err.detail || "Failed to create project";
+    msg.className = "error";
+    return;
+  }
+  msg.textContent = "Project created!";
+  msg.className = "success";
+  document.getElementById("proj-name").value = "";
+  document.getElementById("proj-desc").value = "";
+  await loadProjects();
+});
+
+//  TASKS 
+
+function statusOptions(selected) {
+  return ["To Do", "In Progress", "Done"]
+    .map(s => `<option value="${s}" ${s === selected ? "selected" : ""}>${s}</option>`)
+    .join("");
+}
+
+async function loadTasks(page = 1) {
+  currentPage = page;
+  const search = document.getElementById("search-input").value.trim();
+  const status = document.getElementById("filter-status").value;
+
+  const params = new URLSearchParams({ page: String(page), page_size: String(PAGE_SIZE) });
+  if (search) params.set("search", search);
+  if (status) params.set("status", status);
+
+  const res = await apiFetch(`/tasks?${params.toString()}`);
+  const data = await res.json();
+  lastTotal = data.total;
+
+  const projectName = (id) => projectsCache.find(p => p.id === id)?.name || `#${id}`;
+
+  const tbody = document.querySelector("#tasks-table tbody");
+  tbody.innerHTML = "";
+  for (const t of data.results) {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${t.id}</td>
+      <td>${t.title}</td>
+      <td>${projectName(t.project_id)}</td>
+      <td>${t.assignee_id ?? "Unassigned"}</td>
+      <td><span class="badge ${t.priority}">${t.priority}</span></td>
+      <td><select data-id="${t.id}" class="status-select">${statusOptions(t.status)}</select></td>
+      <td>${t.due_date ? t.due_date.split("T")[0] : ""}</td>
+      <td>${(me.role === "admin" || me.role === "manager") ? `<button data-id="${t.id}" class="delete-task">Delete</button>` : ""}</td>
+    `;
+    tbody.appendChild(tr);
+  }
+
+  document.querySelectorAll(".status-select").forEach(sel => {
+    sel.addEventListener("change", async () => {
+      await apiFetch(`/tasks/${sel.dataset.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: sel.value }),
+      });
+      await loadDashboard(); 
+    });
+  });
+  document.querySelectorAll(".delete-task").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      if (!confirm("Delete this task?")) return;
+      await apiFetch(`/tasks/${btn.dataset.id}`, { method: "DELETE" });
+      await loadTasks(currentPage);
+      await loadDashboard();
+    });
+  });
+
+  const totalPages = Math.max(1, Math.ceil(lastTotal / PAGE_SIZE));
+  document.getElementById("page-info").textContent = ` Page ${currentPage} of ${totalPages} (${lastTotal} tasks) `;
+}
+
+document.getElementById("search-btn").addEventListener("click", () => loadTasks(1));
+document.getElementById("prev-page").addEventListener("click", () => { if (currentPage > 1) loadTasks(currentPage - 1); });
+document.getElementById("next-page").addEventListener("click", () => {
+  const totalPages = Math.max(1, Math.ceil(lastTotal / PAGE_SIZE));
+  if (currentPage < totalPages) loadTasks(currentPage + 1);
+});
+
+document.getElementById("create-task-btn").addEventListener("click", async () => {
+  const title = document.getElementById("task-title").value.trim();
+  const description = document.getElementById("task-desc").value.trim();
+  const project_id = Number(document.getElementById("task-project").value);
+  const assigneeRaw = document.getElementById("task-assignee").value.trim();
+  const due = document.getElementById("task-due").value;
+  const priority = document.getElementById("task-priority").value;
+  const msg = document.getElementById("task-msg");
+  msg.textContent = "";
+
+  if (!title || !project_id) { msg.textContent = "Title and project are required"; msg.className = "error"; return; }
+
+  const payload = { title, description, project_id };
+  if (assigneeRaw) payload.assignee_id = Number(assigneeRaw);
+  if (due) payload.due_date = new Date(due).toISOString();
+  if (priority) payload.priority = priority;
+
+  const res = await apiFetch("/tasks", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    msg.textContent = err.detail || "Failed to create task";
+    msg.className = "error";
+    return;
+  }
+  msg.textContent = "Task created!";
+  msg.className = "success";
+  document.getElementById("task-title").value = "";
+  document.getElementById("task-desc").value = "";
+  document.getElementById("task-assignee").value = "";
+  document.getElementById("task-due").value = "";
+  document.getElementById("task-priority").value = "";
+  await loadTasks(1);
+  await loadDashboard();
+});
+
+//  NAV / TABS 
+
+document.querySelectorAll("nav button[data-tab]").forEach(btn => {
+  btn.addEventListener("click", async () => {
+    document.querySelectorAll("nav button[data-tab]").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+
+    if (btn.dataset.tab === "dashboard") await loadDashboard();
+    if (btn.dataset.tab === "projects") await loadProjects();
+    if (btn.dataset.tab === "tasks") { await loadProjects(); await loadTasks(1); }
+  });
+});
+
+//  LOGIN / LOGOUT 
+
+function showLogin() {
+  document.getElementById("login-card").style.display = "block";
+  document.getElementById("app").style.display = "none";
+}
+
+async function showApp() {
+  document.getElementById("login-card").style.display = "none";
+  document.getElementById("app").style.display = "block";
+  await loadMe();
+  wireReportLinks();
+  await loadDashboard();
+}
+
+document.getElementById("login-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  setError("");
+  try {
+    await login(document.getElementById("username").value, document.getElementById("password").value);
+    await showApp();
+  } catch (err) {
+    setError(err.message);
+  }
+});
+
+document.getElementById("logout").addEventListener("click", () => {
+  localStorage.removeItem("token");
+  token = null;
+  showLogin();
+});
+
+if (token) { showApp().catch(() => showLogin()); } else { showLogin(); }
+</script>
+</body>
+</html>
